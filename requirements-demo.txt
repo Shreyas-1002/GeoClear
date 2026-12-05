@@ -1,0 +1,11 @@
+# GeoClear Lightweight Demonstration Mode Dependencies (<120 MB RSS)
+# Suitable for 512 MB RAM free hosting tiers (e.g., Render Free) with GEOCLEAR_DEMO_ONLY=1.
+# Preserves genuine precomputed Munich & Mumbai Dadar 13-band results, metrics, and exports.
+
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+python-multipart>=0.0.9,<1.0.0
+
+numpy>=1.26.0
+scikit-image>=0.24.0
+Pillow>=10.0.0

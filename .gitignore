@@ -38,6 +38,7 @@ desktop.ini
 *.7z
 *.qgz
 *.qgs
+*.tif.aux.xml
 
 # Model Checkpoints & Pretrained Weights (Excluded per size & licensing constraints)
 *.pth
@@ -59,9 +60,11 @@ models/DiffCR/DiffCR-main/pretrained/
 data/**/*.tif
 data/**/*.tiff
 
-# Large Experiment Outputs & Generated Inference Artifacts
+# Large Experiment Outputs & Generated Inference Artifacts (keep sanitized demo_artifacts)
 outputs/
 *.npz
+!demo_artifacts/**/*.npz
+!demo_artifacts/*.npz
 
 # Large Pre-computed Notebook Caches & Academic Papers
 *.pdf

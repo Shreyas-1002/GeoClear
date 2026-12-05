@@ -1,0 +1,43 @@
+# Exclude VCS, caches, virtual environments, secrets, and local artifacts
+.git/
+.gitignore
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+.env
+*.log
+*.tmp
+
+# Exclude legacy Streamlit UI, tests, scripts, and bulky docs from production image
+app.py
+tests/
+scripts/
+docs/
+GEOCLEAR_PROJECT_DOCUMENT_UPDATION.md
+README.md
+
+# Exclude historical/blocked models and raw checkpoints/imagery
+models/DiffCR/
+models/CloudGAN/
+models/Unet/
+models/DSen2-CR/dsen2-cr-main/
+models/**/checkpoints/
+models/**/pretrained/
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.hdf5
+
+# Exclude raw satellite TIFFs & local outputs (demo_artifacts/ is kept)
+data/**/*.tif
+data/**/*.tiff
+data/**/*.aux.xml
+outputs/
+*.zip
+*.qgz
+*.pdf

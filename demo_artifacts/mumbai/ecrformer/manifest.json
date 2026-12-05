@@ -1,0 +1,148 @@
+{
+  "timestamp_utc": "2026-10-30T14:04:17Z",
+  "platform": "GeoClear v1.0",
+  "model": {
+    "model_name": "ECRformer",
+    "variant": "light",
+    "device": "cpu",
+    "checkpoint_path": "light.ckpt",
+    "inference_time_ms": 5502.16,
+    "licensing_note": "Academic research evaluation. Upstream repository (Zhang et al.) contains no explicit LICENSE file; commercial permissions unstated."
+  },
+  "inputs": {
+    "source_folder": "precomputed_benchmark_archive",
+    "sar_file": "s1_sar.tif",
+    "opt_file": "s2_cloudy.tif",
+    "ref_file": "s2_reference.tif",
+    "checksums": {
+      "sar_sha256": "0813d88e5ab1cb3314195fbb5bba6619db726c14c455a9d081f70d4c05065f58",
+      "opt_sha256": "4e69df7114eacbe13346066fea40cec32ac61908c1837b43eb712092a09510db",
+      "ref_sha256": "811d49344dd8ddc729d3ce3e0ced1b53359cdfda1e9595af65e77ef5e7601363"
+    },
+    "dimensions": {
+      "height": 256,
+      "width": 256
+    },
+    "crs": "EPSG:32643",
+    "transform": [
+      10.0,
+      0.0,
+      271700.0,
+      0.0,
+      -10.0,
+      2105530.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "gee_provenance": {
+      "system:index": "0",
+      "affine_transform": "10,0,271700,0,-10,2105530",
+      "cloud_mask_applied": "false",
+      "cloud_probability_collection": "COPERNICUS/S2_CLOUD_PROBABILITY",
+      "crs": "EPSG:32643",
+      "dataset_name": "Mumbai_Dadar_20230616",
+      "export_date": "2026-10-30T10:18:44.409Z",
+      "grid_x_min": "271700",
+      "grid_y_max": "2105530",
+      "height_pixels": "256",
+      "location": "Dadar, Mumbai, India",
+      "pixel_size_m": "10",
+      "reference_date": "2023-06-06",
+      "reference_gap_days": "10",
+      "reference_roi_cloud_percent": "1.85",
+      "reference_system_index": "20230606T053649_20230606T055223_T42QZG",
+      "s1_collection": "COPERNICUS/S1_GRD",
+      "s2_band_order": "B1,B2,B3,B4,B5,B6,B7,B8,B8A,B9,B10,B11,B12",
+      "s2_collection": "COPERNICUS/S2_HARMONIZED",
+      "s2_data_type": "Original L1C DN",
+      "sar_band_order": "VV,VH",
+      "sar_data_type": "Original GRD backscatter in dB",
+      "sar_date": "2023-06-11",
+      "sar_speckle_filter_applied": "false",
+      "sar_system_index": "S1A_IW_GRDH_1SDV_20230611T010328_20230611T010353_048931_05E259_98AA",
+      "sar_target_gap_days": "5.2",
+      "target_date": "2023-06-16",
+      "target_roi_cloud_percent": "99.58",
+      "target_system_index": "20230616T053649_20230616T055224_T43QBB",
+      "width_pixels": "256",
+      ".geo": "{\"type\":\"MultiPoint\",\"coordinates\":[]}"
+    }
+  },
+  "preprocessing": {
+    "sar_formula": "clip(x, -25.0, 0.0) / 25.0 + 1.0 -> [0, 1]",
+    "optical_formula": "clip(x, 0.0, 10000.0) / 10000.0 -> [0, 1]",
+    "spectral_bands": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B8A",
+      "B9",
+      "B10",
+      "B11",
+      "B12"
+    ],
+    "sar_polarizations": [
+      "VV",
+      "VH"
+    ]
+  },
+  "output_statistics": {
+    "reconstructed_shape": [
+      13,
+      256,
+      256
+    ],
+    "output_scale": "[0.0, 1.0] normalized surface reflectance (multiply by 10000 for standard Sentinel-2 DN)",
+    "output_min": 0.0006708103464916348,
+    "output_max": 0.617192268371582,
+    "output_mean": 0.16541321575641632
+  },
+  "evaluation": {
+    "reference_provided": true,
+    "metrics": {
+      "multispectral_mae": 0.0258,
+      "multispectral_rmse": 0.0357,
+      "rgb_psnr_db": 29.62,
+      "rgb_ssim": 0.676,
+      "per_band_mae": {
+        "B1": 0.0084,
+        "B2": 0.02,
+        "B3": 0.0227,
+        "B4": 0.0301,
+        "B5": 0.0273,
+        "B6": 0.0296,
+        "B7": 0.0286,
+        "B8": 0.0327,
+        "B8A": 0.0302,
+        "B9": 0.0199,
+        "B10": 0.0002,
+        "B11": 0.0437,
+        "B12": 0.0419
+      },
+      "per_band_rmse": {
+        "B1": 0.0107,
+        "B2": 0.0275,
+        "B3": 0.0309,
+        "B4": 0.0396,
+        "B5": 0.0337,
+        "B6": 0.0364,
+        "B7": 0.0369,
+        "B8": 0.0413,
+        "B8A": 0.0394,
+        "B9": 0.0207,
+        "B10": 0.0002,
+        "B11": 0.0541,
+        "B12": 0.0527
+      }
+    }
+  },
+  "scientific_disclaimer": "Model-generated surface reflectance values are AI reconstructions based on SAR-optical fusion. They must not be represented as real optical sensor measurements. SAR backscatter does not directly observe true optical color.",
+  "execution_mode": "precomputed_demonstration",
+  "scientific_note": "Genuine precomputed experimental artifact from GeoClear offline benchmark evaluation."
+}

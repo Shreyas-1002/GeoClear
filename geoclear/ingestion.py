@@ -27,7 +27,10 @@ if "PROJ_LIB" in os.environ and "PostgreSQL" in os.environ["PROJ_LIB"]:
         os.environ["PROJ_DATA"] = rasterio_proj
 
 import numpy as np
-import rasterio
+try:
+    import rasterio
+except ImportError:  # pragma: no cover
+    rasterio = None  # type: ignore[assignment]
 from PIL import Image
 
 from geoclear.types import S2_BANDS_13, S1_SAR_POLARIZATIONS
@@ -192,6 +195,8 @@ def inspect_raster_metadata(file_path: Union[str, Path]) -> Dict[str, Any]:
     path = Path(file_path)
     if not path.is_file():
         raise FileNotFoundError(f"Raster file not found: {path}")
+    if rasterio is None:
+        raise RuntimeError("rasterio is not installed in this environment.")
 
     try:
         with rasterio.open(path) as src:
@@ -485,6 +490,8 @@ def load_local_patch(
     """
     assert patch_files.sar_path is not None
     assert patch_files.opt_path is not None
+    if rasterio is None:
+        raise RuntimeError("rasterio is not installed in this environment.")
 
     with rasterio.open(patch_files.sar_path) as src_sar:
         sar_arr = src_sar.read().astype(np.float32)

@@ -1,0 +1,15 @@
+# GeoClear Production Web Server Dependencies (Full Live Inference + Demo Mode)
+# Install CPU-only PyTorch first in Linux containers to avoid ~2.5GB CUDA wheels:
+#   pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+python-multipart>=0.0.9,<1.0.0
+
+torch>=2.1.0
+einops>=0.8.0
+rasterio>=1.4.0
+numpy>=1.26.0
+scikit-image>=0.24.0
+Pillow>=10.0.0

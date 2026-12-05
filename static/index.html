@@ -267,29 +267,36 @@
               </div>
             </div>
 
-            <!-- Tab 2: Benchmark Presets -->
+            <!-- Tab 2: Benchmark Presets (Precomputed Experimental Demonstrations) -->
             <div id="tab-presets" class="tab-pane" style="display: none;">
               <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
-                Quickly load authentic real-world satellite benchmark datasets exported from Google Earth Engine.
+                Explore genuine, precomputed experimental outputs from GeoClear's offline Sentinel-1/2 benchmark runs
+                (full 13-band arrays, visual comparisons, and reference-based evaluation metrics).
               </p>
               
               <div class="grid-2">
                 <div class="card" style="margin-bottom: 0; background: rgba(15, 23, 42, 0.6);">
-                  <h3 style="color: var(--accent-cyan); font-size: 1.1rem; margin-bottom: 6px;">Mumbai Dadar, India</h3>
+                  <h3 style="color: var(--accent-cyan); font-size: 1.1rem; margin-bottom: 6px;">Mumbai Dadar, India (Precomputed Demo)</h3>
                   <div style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
                     Dense urban corridor under <strong>99.58% monsoon overcast cloud cover</strong>. 
                     Target: 2023-06-16 | SAR: 2023-06-11 | Clear Reference: 2023-06-06 (-10 days). Grid: 256x256, 10m GSD (EPSG:32643).
                   </div>
-                  <button class="btn btn-secondary btn-sm" id="btn-preset-mumbai">Load Mumbai Dadar Patch</button>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-primary btn-sm" id="btn-preset-mumbai">Explore ECRformer-Light</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-preset-mumbai-dsen2">Explore DSen2-CR</button>
+                  </div>
                 </div>
 
                 <div class="card" style="margin-bottom: 0; background: rgba(15, 23, 42, 0.6);">
-                  <h3 style="color: #a5b4fc; font-size: 1.1rem; margin-bottom: 6px;">Munich, Germany</h3>
+                  <h3 style="color: #a5b4fc; font-size: 1.1rem; margin-bottom: 6px;">Munich, Germany (Precomputed Demo)</h3>
                   <div style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
                     Metropolitan and rural surroundings under <strong>100% thick cumulus cloud cover</strong>. 
                     Target: 2023-07-12 | SAR: 2023-07-10 | Clear Reference: 2023-06-25 (-17 days). Grid: 256x256, 10m GSD (EPSG:32632).
                   </div>
-                  <button class="btn btn-secondary btn-sm" id="btn-preset-munich">Load Munich Benchmark</button>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-primary btn-sm" id="btn-preset-munich">Explore ECRformer-Light</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-preset-munich-dsen2">Explore DSen2-CR</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -521,6 +528,7 @@
               </div>
             </div>
 
+            <div id="live-mode-banner" class="info-box" style="margin-bottom: 18px; display: none;"></div>
             <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 24px;">
               <button class="btn btn-primary btn-lg" id="btn-run-inference">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
@@ -567,6 +575,7 @@
              =================================================================== -->
         <section id="view-visuals" class="view-section">
           
+          <div id="demo-mode-banner" class="info-box" style="margin-bottom: 18px; display: none;"></div>
           <div class="card">
             <div class="card-header">
               <div>
@@ -776,7 +785,7 @@
                   Compressed array (.npz) containing the full 13-band surface reflectance array normalized to [0.0, 1.0] 
                   with complete spectral metadata.
                 </p>
-                <a href="/api/export/npz" class="btn btn-primary btn-sm" download>📥 Download .npz Archive</a>
+                <a id="link-export-npz" href="/api/export/npz" class="btn btn-primary btn-sm" download>📥 Download .npz Archive</a>
               </div>
 
               <div class="card" style="margin-bottom: 0; background: rgba(15, 23, 42, 0.6);">
@@ -784,7 +793,7 @@
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">
                   Standard 8-bit RGB preview (.png) extracted from bands B4, B3, B2 with standard 3.0x linear contrast stretch.
                 </p>
-                <a href="/api/export/png" class="btn btn-secondary btn-sm" download>📥 Download RGB .png</a>
+                <a id="link-export-png" href="/api/export/png" class="btn btn-secondary btn-sm" download>📥 Download RGB .png</a>
               </div>
 
               <div class="card" style="margin-bottom: 0; background: rgba(15, 23, 42, 0.6);">
@@ -792,7 +801,7 @@
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">
                   Execution manifest (.json) tracking exact input timestamps, sensing dates, temporal baseline hours, CRS, and evaluation metrics.
                 </p>
-                <a href="/api/export/manifest" class="btn btn-secondary btn-sm" download>📥 Download Manifest .json</a>
+                <a id="link-export-manifest" href="/api/export/manifest" class="btn btn-secondary btn-sm" download>📥 Download Manifest .json</a>
               </div>
 
               <div class="card" style="margin-bottom: 0; background: rgba(15, 23, 42, 0.6);">
@@ -800,7 +809,7 @@
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">
                   Markdown summary report (.md) detailing model configuration, hardware telemetry, input properties, and quantitative metrics.
                 </p>
-                <a href="/api/export/report" class="btn btn-secondary btn-sm" download>📥 Download Report .md</a>
+                <a id="link-export-report" href="/api/export/report" class="btn btn-secondary btn-sm" download>📥 Download Report .md</a>
               </div>
 
             </div>
@@ -824,7 +833,13 @@
 
             <!-- Munich Benchmark -->
             <div class="card" style="background: rgba(15, 23, 42, 0.5); margin-bottom: 20px;">
-              <h3 style="color: var(--accent-cyan); font-size: 1.2rem; margin-bottom: 6px;">1. Munich, Germany Benchmark (256x256, EPSG:32632)</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px;">
+                <h3 style="color: var(--accent-cyan); font-size: 1.2rem; margin: 0;">1. Munich, Germany Benchmark (256x256, EPSG:32632)</h3>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-primary btn-sm" id="btn-bench-munich-ecr">Explore Munich (ECRformer)</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-bench-munich-dsen2">Explore Munich (DSen2-CR)</button>
+                </div>
+              </div>
               <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
                 Target: 100% thick cumulus cloud cover (2023-07-12) | Sentinel-1 SAR: 2023-07-10 (-41.2 hrs) | Clear Reference: 2023-06-25 (-17 days).
               </p>
@@ -881,7 +896,13 @@
 
             <!-- Mumbai Dadar Benchmark -->
             <div class="card" style="background: rgba(15, 23, 42, 0.5); margin-bottom: 0;">
-              <h3 style="color: #a5b4fc; font-size: 1.2rem; margin-bottom: 6px;">2. Mumbai Dadar, India Benchmark (256x256, EPSG:32643)</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px;">
+                <h3 style="color: #a5b4fc; font-size: 1.2rem; margin: 0;">2. Mumbai Dadar, India Benchmark (256x256, EPSG:32643)</h3>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-primary btn-sm" id="btn-bench-mumbai-ecr">Explore Mumbai (ECRformer)</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-bench-mumbai-dsen2">Explore Mumbai (DSen2-CR)</button>
+                </div>
+              </div>
               <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
                 Target: 99.58% heavy monsoon overcast (2023-06-16) | Sentinel-1 SAR: 2023-06-11 (5.2 days) | Clear Reference: 2023-06-06 (-10 days).
               </p>

@@ -21,8 +21,12 @@ if "PROJ_LIB" in os.environ and "PostgreSQL" in os.environ["PROJ_LIB"]:
         os.environ["PROJ_DATA"] = rasterio_proj
 
 import numpy as np
-import rasterio
-from rasterio.io import MemoryFile
+try:
+    import rasterio
+    from rasterio.io import MemoryFile
+except ImportError:  # pragma: no cover
+    rasterio = None  # type: ignore[assignment]
+    MemoryFile = None  # type: ignore[assignment]
 from PIL import Image
 
 
@@ -61,29 +65,30 @@ def read_raster_file(
         data_bytes = file_bytes_or_path
 
     # 1. Try reading as GeoTIFF via rasterio
-    try:
-        with MemoryFile(data_bytes) as memfile:
-            with memfile.open() as src:
-                arr = src.read().astype(np.float32)  # Shape: (C, H, W)
-                meta = {
-                    "format": "GeoTIFF",
-                    "driver": src.driver,
-                    "crs": str(src.crs) if src.crs else None,
-                    "transform": list(src.transform) if src.transform else None,
-                    "bounds": list(src.bounds) if src.bounds else None,
-                    "res": list(src.res) if src.res else None,
-                    "nodata": src.nodata,
-                    "channels": src.count,
-                    "height": src.height,
-                    "width": src.width,
-                    "dtype": str(src.dtypes[0]),
-                }
-                _validate_array_properties(arr, expected_channels, name, require_divisible_by, check_finite)
-                return arr, meta
-    except RasterValidationError:
-        raise
-    except Exception:
-        pass  # Not a GeoTIFF, try NPZ / NPY
+    if MemoryFile is not None:
+        try:
+            with MemoryFile(data_bytes) as memfile:
+                with memfile.open() as src:
+                    arr = src.read().astype(np.float32)  # Shape: (C, H, W)
+                    meta = {
+                        "format": "GeoTIFF",
+                        "driver": src.driver,
+                        "crs": str(src.crs) if src.crs else None,
+                        "transform": list(src.transform) if src.transform else None,
+                        "bounds": list(src.bounds) if src.bounds else None,
+                        "res": list(src.res) if src.res else None,
+                        "nodata": src.nodata,
+                        "channels": src.count,
+                        "height": src.height,
+                        "width": src.width,
+                        "dtype": str(src.dtypes[0]),
+                    }
+                    _validate_array_properties(arr, expected_channels, name, require_divisible_by, check_finite)
+                    return arr, meta
+        except RasterValidationError:
+            raise
+        except Exception:
+            pass  # Not a GeoTIFF, try NPZ / NPY
 
     # 2. Try reading as NumPy NPZ archive
     try:

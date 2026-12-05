@@ -2,12 +2,13 @@
 
 Registers the operational models (ECRformer-Light and DSen2-CR) with their exact documented
 modality, sensor, spectral band, dimensional, framework, licensing, and operational
-characteristics.
+characteristics. Checkpoint presence is verified dynamically against local disk contents.
 """
 
 from __future__ import annotations
 
 import copy
+from pathlib import Path
 from typing import Dict, List, Optional
 
 from geoclear.types import (
@@ -25,8 +26,31 @@ from geoclear.types import (
     S1_SAR_POLARIZATIONS,
 )
 
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _check_ecrformer_weights() -> bool:
+    """Return True if the default ECRformer-Light checkpoint exists on disk."""
+    return (_REPO_ROOT / "models/ECRformer/ECRformer-master/pretrained/light.ckpt").is_file()
+
+
+def _check_dsen2cr_weights() -> bool:
+    """Return True if the converted DSen2-CR PyTorch checkpoint exists on disk."""
+    return (_REPO_ROOT / "models/DSen2-CR/checkpoints/dsen2cr_carl.pth").is_file()
+
 
 def _build_ecrformer_card() -> ModelCard:
+    ckpt_present = _check_ecrformer_weights()
+    readiness = (
+        ReadinessStatus.READY_FOR_INFERENCE
+        if ckpt_present
+        else ReadinessStatus.BLOCKED_MISSING_WEIGHTS
+    )
+    blockers = (
+        []
+        if ckpt_present
+        else ["Pretrained weights (light.ckpt) are not present on disk."]
+    )
     return ModelCard(
         model_id="ecrformer",
         display_name="ECRformer-Light",
@@ -51,8 +75,8 @@ def _build_ecrformer_card() -> ModelCard:
         configuration_status=ConfigurationStatus.CONFIGURED,
         implementation_status=ImplementationStatus.IMPLEMENTED,
         verification_status=VerificationStatus.SYNTHETIC_INFERENCE_VERIFIED,
-        readiness_status=ReadinessStatus.READY_FOR_INFERENCE,
-        checkpoint_present_locally=True,
+        readiness_status=readiness,
+        checkpoint_present_locally=ckpt_present,
         checkpoint_files=[
             "models/ECRformer/ECRformer-master/pretrained/full.ckpt",
             "models/ECRformer/ECRformer-master/pretrained/light.ckpt",
@@ -94,11 +118,22 @@ def _build_ecrformer_card() -> ModelCard:
             "License is unstated in the repository; commercial/unrestricted use requires author clarification.",
             "Outputs are model-generated optical estimates informed by SAR and optical inputs.",
         ],
-        blockers=[],
+        blockers=blockers,
     )
 
 
 def _build_dsen2_cr_card() -> ModelCard:
+    ckpt_present = _check_dsen2cr_weights()
+    readiness = (
+        ReadinessStatus.READY_FOR_INFERENCE
+        if ckpt_present
+        else ReadinessStatus.BLOCKED_MISSING_WEIGHTS
+    )
+    blockers = (
+        []
+        if ckpt_present
+        else ["Pretrained weights (dsen2cr_carl.pth) are not present on disk."]
+    )
     return ModelCard(
         model_id="dsen2_cr",
         display_name="DSen2-CR",
@@ -122,8 +157,8 @@ def _build_dsen2_cr_card() -> ModelCard:
         configuration_status=ConfigurationStatus.CONFIGURED,
         implementation_status=ImplementationStatus.IMPLEMENTED,
         verification_status=VerificationStatus.SYNTHETIC_INFERENCE_VERIFIED,
-        readiness_status=ReadinessStatus.READY_FOR_INFERENCE,
-        checkpoint_present_locally=True,
+        readiness_status=readiness,
+        checkpoint_present_locally=ckpt_present,
         checkpoint_files=[
             "models/DSen2-CR/checkpoints/dsen2cr_carl.pth",
             "models/DSen2-CR/checkpoints/model_SARcarl.hdf5",
@@ -162,43 +197,45 @@ def _build_dsen2_cr_card() -> ModelCard:
             "GPLv3 copyleft license.",
             "Outputs are model-generated optical estimates informed by SAR and optical inputs.",
         ],
-        blockers=[],
+        blockers=blockers,
     )
 
 
 class ModelRegistry:
     """Central registry of available operational models in GeoClear.
-    
+
     Provides query methods, metadata inspection, and status tracking.
     """
 
-    _MODELS: Dict[str, ModelCard] = {
-        "ecrformer": _build_ecrformer_card(),
-        "dsen2_cr": _build_dsen2_cr_card(),
-    }
+    @classmethod
+    def _build_models(cls) -> Dict[str, ModelCard]:
+        return {
+            "ecrformer": _build_ecrformer_card(),
+            "dsen2_cr": _build_dsen2_cr_card(),
+        }
 
     @classmethod
     def list_models(cls) -> List[ModelCard]:
         """Return a copy of all registered model cards."""
-        return [copy.deepcopy(model) for model in cls._MODELS.values()]
+        return [copy.deepcopy(model) for model in cls._build_models().values()]
 
     @classmethod
     def get_model(cls, model_id: str) -> Optional[ModelCard]:
         """Retrieve a deep copy of a specific model card by ID, or None if not found."""
-        model = cls._MODELS.get(model_id)
+        model = cls._build_models().get(model_id)
         return copy.deepcopy(model) if model is not None else None
 
     @classmethod
     def list_model_ids(cls) -> List[str]:
         """Return all registered model IDs."""
-        return list(cls._MODELS.keys())
+        return ["ecrformer", "dsen2_cr"]
 
     @classmethod
     def list_audited_models(cls) -> List[ModelCard]:
         """Return all models marked as AUDITED."""
         return [
             copy.deepcopy(m)
-            for m in cls._MODELS.values()
+            for m in cls._build_models().values()
             if m.audit_status == AuditStatus.AUDITED
         ]
 
@@ -207,6 +244,6 @@ class ModelRegistry:
         """Return all models marked as CONFIGURED."""
         return [
             copy.deepcopy(m)
-            for m in cls._MODELS.values()
+            for m in cls._build_models().values()
             if m.configuration_status == ConfigurationStatus.CONFIGURED
         ]

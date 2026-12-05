@@ -1,0 +1,238 @@
+{
+  "timestamp_utc": "2026-10-29T18:41:31Z",
+  "platform": "GeoClear v1.0",
+  "model": {
+    "model_name": "ECRformer",
+    "variant": "light",
+    "device": "cpu",
+    "checkpoint_path": "light.ckpt",
+    "inference_time_ms": 4373.17,
+    "licensing_note": "Academic research evaluation. Upstream repository (Zhang et al.) contains no explicit LICENSE file; commercial permissions unstated."
+  },
+  "inputs": {
+    "source_folder": "precomputed_benchmark_archive",
+    "sar_file": "s1_sar.tif",
+    "opt_file": "s2_cloudy.tif",
+    "ref_file": "s2_reference.tif",
+    "checksums": {
+      "sar_sha256": "0b824cfc284cf7948f5280c56150e85cb469e53a1bbe87ad55af7f2e0fc293ca",
+      "opt_sha256": "df9c8e502d4b4530043f0d0e9f5305f3b3d711c5f8420cd09213c55a5343ab54",
+      "ref_sha256": "5ddc5eca73c9dd573212fe49f3dafe4f450803d8e427ae868e210580d6320787"
+    },
+    "dimensions": {
+      "height": 256,
+      "width": 256
+    },
+    "crs": "EPSG:32632",
+    "transform": [
+      10.0,
+      0.0,
+      690370.0,
+      0.0,
+      -10.0,
+      5336030.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "gee_provenance": {
+      "manifest_version": "1.2.0",
+      "created_by": "GeoClear GEE Export Workflow",
+      "export_timestamp_utc": "2026-10-29T18:19:26.708Z",
+      "grid_specification": {
+        "crs": "EPSG:32632",
+        "crs_transform": [
+          10,
+          0,
+          690370,
+          0,
+          -10,
+          5336030
+        ],
+        "affine_parameters": {
+          "x_scale_meters": 10,
+          "x_shear": 0,
+          "x_origin_upper_left": 690370,
+          "y_shear": 0,
+          "y_scale_meters": -10,
+          "y_origin_upper_left": 5336030
+        },
+        "pixel_dimensions": [
+          256,
+          256
+        ],
+        "width_pixels": 256,
+        "height_pixels": 256,
+        "resolution_meters": 10,
+        "bounding_box_utm": {
+          "x_min": 690370,
+          "y_min": 5333470,
+          "x_max": 692930,
+          "y_max": 5336030
+        },
+        "center_wgs84": [
+          11.5761,
+          48.1371
+        ],
+        "anchoring_method": "Snapped to nearest 10m UTM grid boundary based on B4 projection"
+      },
+      "sentinel_2_target": {
+        "collection": "COPERNICUS/S2_HARMONIZED",
+        "product_level": "Level-1C (Top-Of-Atmosphere Reflectance)",
+        "scene_id": "20230712T100601_20230712T101634_T32UPU",
+        "sensing_date_utc": "2023-07-12 10:17:35",
+        "scene_wide_cloud_percentage": 66.4532106358096,
+        "cloud_assessment": {
+          "method": "COPERNICUS/S2_CLOUD_PROBABILITY (s2cloudless)",
+          "status": "Valid",
+          "valid": true,
+          "classification_threshold_percent": 40,
+          "aoi_mean_cloud_probability_percent": 99.9,
+          "aoi_binary_cloud_pixel_percentage": 100,
+          "qa60_historical_gap_note": "QA60 band ignored due to documented 2022-2023 ESA baseline 04.00 zero-filling gap. s2cloudless probability used instead.",
+          "warning": null
+        },
+        "aoi_valid_pixel_percentage": 100,
+        "band_names": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5",
+          "B6",
+          "B7",
+          "B8",
+          "B8A",
+          "B9",
+          "B10",
+          "B11",
+          "B12"
+        ],
+        "band_order": "B1, B2, B3, B4, B5, B6, B7, B8, B8A, B9, B10, B11, B12",
+        "band_count": 13,
+        "value_semantics": "Top-Of-Atmosphere Reflectance x 10,000 (DN integers stored as float32)",
+        "expected_normalization": "Divide by 10000.0, clip to [0.0, 1.0]",
+        "resampling_applied": "Bilinear interpolation to 10m grid. 20m and 60m bands (especially B10) are smoothly upsampled without true sub-resolution physical detail."
+      },
+      "sentinel_1_sar": {
+        "collection": "COPERNICUS/S1_GRD",
+        "instrument_mode": "IW",
+        "scene_id": "S1A_IW_GRDH_1SDV_20230710T170747_20230710T170812_049364_05EFA1_04EC",
+        "sensing_date_utc": "2023-07-10 17:07:47",
+        "temporal_offset_hours": -41.16,
+        "aoi_valid_pixel_percentage": 100,
+        "polarizations": [
+          "VV",
+          "VH"
+        ],
+        "polarization_order": "VV, VH",
+        "band_count": 2,
+        "value_semantics": "Sigma0 backscatter coefficient in decibels (dB), radiometrically terrain-corrected",
+        "expected_normalization": "Clip to [-25.0, 0.0] dB, min-max normalize via (x + 25.0) / 25.0 to [0.0, 1.0]. No additional log conversion.",
+        "resampling_applied": "Bilinear interpolation to 10m UTM grid"
+      },
+      "reference_optical": {
+        "available": true,
+        "collection": "COPERNICUS/S2_HARMONIZED",
+        "scene_id": "20230625T101601_20230625T101601_T32UPU",
+        "sensing_date_utc": "2023-06-25 10:27:30",
+        "temporal_difference_days": -17,
+        "cloud_assessment": {
+          "method": "COPERNICUS/S2_CLOUD_PROBABILITY (s2cloudless)",
+          "status": "Valid",
+          "valid": true,
+          "classification_threshold_percent": 40,
+          "aoi_mean_cloud_probability_percent": 4,
+          "aoi_binary_cloud_pixel_percentage": 0.1,
+          "warning": null
+        },
+        "is_strict_ground_truth": false,
+        "scientific_caveat": "Reference is a temporal proxy observation, NOT simultaneous ground truth. Phenology, seasonal vegetation changes, soil moisture, and farming operations between sensing dates mean differences reflect real land changes in addition to reconstruction errors."
+      },
+      "s2_sensing_date": "2023-07-12 10:17:35",
+      "s1_sensing_date": "2023-07-10 17:07:47",
+      "temporal_offset_hours": -41.16,
+      "warnings": [
+        "Target patch is almost completely cloud-saturated (100%). Reconstruction will rely predominantly on SAR without optical edge cues.",
+        "Reference patch contains detected clouds/cirrus (0.1%). It CANNOT be used as strict ground truth for quantitative accuracy evaluation."
+      ],
+      "nodata_policy": "Pixels outside swath are masked. Masked values must not be filled with zero. ECRformer requires 100% valid finite numbers."
+    }
+  },
+  "preprocessing": {
+    "sar_formula": "clip(x, -25.0, 0.0) / 25.0 + 1.0 -> [0, 1]",
+    "optical_formula": "clip(x, 0.0, 10000.0) / 10000.0 -> [0, 1]",
+    "spectral_bands": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B8A",
+      "B9",
+      "B10",
+      "B11",
+      "B12"
+    ],
+    "sar_polarizations": [
+      "VV",
+      "VH"
+    ]
+  },
+  "output_statistics": {
+    "reconstructed_shape": [
+      13,
+      256,
+      256
+    ],
+    "output_scale": "[0.0, 1.0] normalized surface reflectance (multiply by 10000 for standard Sentinel-2 DN)",
+    "output_min": 0.0010968352435156703,
+    "output_max": 0.46855610609054565,
+    "output_mean": 0.1349203735589981
+  },
+  "evaluation": {
+    "reference_provided": true,
+    "metrics": {
+      "multispectral_mae": 0.0157,
+      "multispectral_rmse": 0.0241,
+      "rgb_psnr_db": 32.95,
+      "rgb_ssim": 0.8604,
+      "per_band_mae": {
+        "B1": 0.0176,
+        "B2": 0.0166,
+        "B3": 0.016,
+        "B4": 0.0182,
+        "B5": 0.0131,
+        "B6": 0.0151,
+        "B7": 0.018,
+        "B8": 0.026,
+        "B8A": 0.0188,
+        "B9": 0.0116,
+        "B10": 0.0009,
+        "B11": 0.0158,
+        "B12": 0.0159
+      },
+      "per_band_rmse": {
+        "B1": 0.0183,
+        "B2": 0.0203,
+        "B3": 0.021,
+        "B4": 0.0258,
+        "B5": 0.0196,
+        "B6": 0.0249,
+        "B7": 0.0281,
+        "B8": 0.0344,
+        "B8A": 0.0301,
+        "B9": 0.0127,
+        "B10": 0.001,
+        "B11": 0.0286,
+        "B12": 0.0285
+      }
+    }
+  },
+  "scientific_disclaimer": "Model-generated surface reflectance values are AI reconstructions based on SAR-optical fusion. They must not be represented as real optical sensor measurements. SAR backscatter does not directly observe true optical color.",
+  "execution_mode": "precomputed_demonstration",
+  "scientific_note": "Genuine precomputed experimental artifact from GeoClear offline benchmark evaluation."
+}
