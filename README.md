@@ -10,23 +10,57 @@
 
 ---
 
+## 🌐 Live Demonstration
+
+**[🚀 Explore the GeoClear Public Demo](https://geoclear-demo.onrender.com/)**
+
+GeoClear has a publicly accessible interactive demonstration hosted on Render.
+
+The demonstration showcases:
+- Precomputed cloud-removal experiments from **Munich, Germany** and **Mumbai Dadar, India**.
+- Comparative visualisation of **ECRformer-Light** and **DSen2-CR**.
+- Interactive reconstruction comparison and visual inspection.
+- 13-band Sentinel-2 spectral exploration (`B1`–`B12`).
+- Experimental evaluation metrics and result exports (`.npz`, `.png`, `.json`, `.md`).
+
+> [!IMPORTANT]
+> **Demonstration-Only Mode**: The hosted website operates in demonstration-only mode. Live reconstruction of user-uploaded satellite imagery is not enabled on the public server.
+>
+> Researchers interested in processing their own satellite data can clone the repository, configure the required model checkpoints, and run GeoClear locally using the [Installation & Execution Guide](#-installation--execution-guide), [Pretrained Checkpoint Acquisition](#-pretrained-checkpoint-acquisition), and repository documentation (`docs/`).
+
+### Public Demo vs. Local Execution
+
+| Capability | Public Render Demo | Local GeoClear |
+| :--- | :---: | :--- |
+| **Explore precomputed Munich and Mumbai results** | Yes | Only if the relevant demo artifacts are obtained *(not currently present in `origin/main`; summary metrics are included)* |
+| **Compare ECRformer-Light and DSen2-CR examples** | Yes | Yes, via local runs with checkpoints, or precomputed examples if demo artifacts are obtained |
+| **Inspect 13-band outputs** | Yes | Yes |
+| **Upload and process custom imagery** | No | Yes, with required checkpoints and compatible inputs |
+| **Run model inference** | No | Yes, subject to hardware and checkpoint availability |
+
+> [!NOTE]
+> Reconstructed outputs are neural-network-generated optical estimates informed by cloudy Sentinel-2 optical imagery and Sentinel-1 SAR; C-band SAR does not directly recover optical colour or spectral reflectance. Quantitative metrics require an appropriate spatially aligned clear reference, treat temporally offset clear references as evaluation proxies rather than simultaneous ground truth, and must not be cited as universal model performance.
+
+---
+
 ## 📌 Table of Contents
-1. [Project Overview & Objectives](#-project-overview--objectives)
-2. [Multimodal SAR-Optical Approach](#-multimodal-sar-optical-approach)
-3. [Integrated Models: ECRformer & DSen2-CR](#-integrated-models)
-4. [System Architecture & 8-Step Workflow](#-system-architecture--workflow)
-5. [Streamlit Interactive Dashboard](#-streamlit-interactive-dashboard)
-6. [Dataset Specifications](#-dataset-specifications)
-7. [Experimental Results](#-experimental-results)
+1. [Live Demonstration](#-live-demonstration)
+2. [Project Overview & Objectives](#-project-overview--objectives)
+3. [Multimodal SAR-Optical Approach](#-multimodal-sar-optical-approach)
+4. [Integrated Models: ECRformer & DSen2-CR](#-integrated-models)
+5. [System Architecture & 8-Step Workflow](#-system-architecture--workflow)
+6. [Streamlit Interactive Dashboard](#-streamlit-interactive-dashboard)
+7. [Dataset Specifications](#-dataset-specifications)
+8. [Experimental Results](#-experimental-results)
    - [Munich Benchmark](#1-munich-germany-benchmark)
    - [Mumbai Dadar Benchmark](#2-mumbai-dadar-india-benchmark)
-8. [Evaluation Metrics & Scientific Validity](#-evaluation-metrics--scientific-validity)
-9. [Candidate Model Feasibility (CloudGAN & DiffCR)](#-candidate-model-feasibility-cloudgan--diffcr)
-10. [Installation & Execution Guide](#-installation--execution-guide)
-11. [Pretrained Checkpoint Acquisition](#-pretrained-checkpoint-acquisition)
-12. [Testing & Quality Assurance](#-testing--quality-assurance)
-13. [Licensing & Upstream Attribution](#-licensing--upstream-attribution)
-14. [References](#-references)
+9. [Evaluation Metrics & Scientific Validity](#-evaluation-metrics--scientific-validity)
+10. [Candidate Model Feasibility (CloudGAN & DiffCR)](#-candidate-model-feasibility-cloudgan--diffcr)
+11. [Installation & Execution Guide](#-installation--execution-guide)
+12. [Pretrained Checkpoint Acquisition](#-pretrained-checkpoint-acquisition)
+13. [Testing & Quality Assurance](#-testing--quality-assurance)
+14. [Licensing & Upstream Attribution](#-licensing--upstream-attribution)
+15. [References](#-references)
 
 ---
 
@@ -265,6 +299,9 @@ pip install -r requirements.txt
 ```bash
 streamlit run app.py
 ```
+
+> [!NOTE]
+> **FastAPI Web Interface (`server.py`)**: The steps above install dependencies for and launch the Streamlit interface using `requirements.txt`. Running the newer FastAPI interface (`python server.py` or `uvicorn server:app`) requires additional packages not listed in `requirements.txt`, including `fastapi`, `uvicorn`, and `python-multipart`.
 
 ### 4. Run Automated Test Suite
 ```bash
