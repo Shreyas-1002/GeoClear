@@ -357,6 +357,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Wire CTA & Demo/Local Navigation Buttons
+  const ctaExploreDemos = document.getElementById('btn-cta-explore-demos');
+  const ctaRunLocal = document.getElementById('btn-cta-run-local');
+  const btnInferenceRunLocal = document.getElementById('btn-inference-run-local');
+  const publicDemoBanner = document.getElementById('public-demo-banner');
+  const ingestDemoNotice = document.getElementById('ingest-demo-notice');
+  const heroModeBadge = document.getElementById('hero-mode-badge');
+  const sidebarExecMode = document.getElementById('sidebar-exec-mode');
+  const btnQuickReconstructLabel = document.getElementById('btn-quick-reconstruct-label');
+  const btnRunInferenceLabel = document.getElementById('btn-run-inference-label');
+
+  if (ctaExploreDemos) {
+    ctaExploreDemos.addEventListener('click', () => navigateTo('benchmarks'));
+  }
+  if (ctaRunLocal) {
+    ctaRunLocal.addEventListener('click', () => navigateTo('local-setup'));
+  }
+  if (btnInferenceRunLocal) {
+    btnInferenceRunLocal.addEventListener('click', () => navigateTo('local-setup'));
+  }
+
   // Wire Preset & Benchmark Exploration Buttons
   const demoTriggers = [
     ['btn-preset-mumbai', 'mumbai', 'ecrformer'],
@@ -379,6 +400,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnSubmitUpload = document.getElementById('btn-submit-upload');
   if (btnSubmitUpload) {
     btnSubmitUpload.addEventListener('click', async () => {
+      if (!state.liveInferenceEnabled) {
+        alert('Hosted live reconstruction is disabled on this public demonstration instance. Please open "Run GeoClear Locally" to process your own Sentinel-1/2 imagery.');
+        navigateTo('local-setup');
+        return;
+      }
+
       const s1 = document.getElementById('upload-sar-file').files[0];
       const s2 = document.getElementById('upload-opt-file').files[0];
       const ref = document.getElementById('upload-ref-file').files[0];
@@ -807,6 +834,67 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // 9. Initial Load on Page Mount
   // =========================================================================
+  function syncHostingModeUI() {
+    const isLive = Boolean(state.liveInferenceEnabled);
+
+    if (publicDemoBanner) {
+      publicDemoBanner.style.display = isLive ? 'none' : 'block';
+    }
+    if (heroModeBadge) {
+      heroModeBadge.textContent = isLive
+        ? '⚡ Local Live CPU Inference Enabled'
+        : '🧪 Precomputed Demo Showcase (Run Locally for Live CPU Inference)';
+    }
+    if (sidebarExecMode) {
+      sidebarExecMode.textContent = isLive
+        ? 'Local CPU Inference | 15 Channels'
+        : 'Public Demo Mode | 15 Channels';
+    }
+    if (btnQuickReconstructLabel) {
+      btnQuickReconstructLabel.textContent = isLive
+        ? 'Execute Cloud Removal'
+        : 'Explore Benchmarks (Demo)';
+    }
+    if (btnRunInferenceLabel) {
+      btnRunInferenceLabel.textContent = isLive
+        ? 'Execute Cloud Removal Forward Pass'
+        : 'Explore Precomputed Benchmarks (Live Disabled Online)';
+    }
+    if (btnInferenceRunLocal) {
+      btnInferenceRunLocal.style.display = isLive ? 'none' : 'inline-flex';
+    }
+
+    if (btnSubmitUpload) {
+      btnSubmitUpload.textContent = isLive
+        ? 'Upload & Ingest Rasters'
+        : 'Hosted Upload Disabled — Run GeoClear Locally';
+    }
+
+    if (ingestDemoNotice) {
+      if (isLive) {
+        ingestDemoNotice.style.display = 'none';
+      } else {
+        ingestDemoNotice.style.display = 'block';
+        ingestDemoNotice.innerHTML = `
+          <strong>Public Demonstration Mode:</strong> Hosted live reconstruction and server-side processing of uploaded imagery are disabled on this public tier.
+          Use <button type="button" class="inline-link-btn" id="btn-notice-benchmarks">Benchmark Presets</button> to explore Munich &amp; Mumbai Dadar outputs, or view
+          <button type="button" class="inline-link-btn" id="btn-notice-local">Run GeoClear Locally</button> to process your own Sentinel-1/2 imagery.
+        `;
+        document.getElementById('btn-notice-benchmarks')?.addEventListener('click', () => navigateTo('benchmarks'));
+        document.getElementById('btn-notice-local')?.addEventListener('click', () => navigateTo('local-setup'));
+      }
+    }
+
+    // Reflect exact checkpoint availability on Model Selection cards
+    ['ecrformer', 'dsen2_cr'].forEach(mid => {
+      const badge = document.getElementById(`badge-model-${mid}`);
+      if (!badge) return;
+      const modelLive = Boolean(isLive && state.liveModels[mid]);
+      badge.textContent = modelLive ? 'Operational (Local)' : 'Precomputed Demo Only';
+      badge.className = `model-badge ${modelLive ? '' : 'demo-badge'}`;
+    });
+  }
+
   async function initApp() {
     try {
       const res = await apiFetch('/api/status');
@@ -814,6 +902,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       state.liveInferenceEnabled = Boolean(data.live_inference_enabled);
       state.liveModels = data.live_models || {};
+
+      syncHostingModeUI();
+
+      // Support deep linking via URL hash (e.g., #local-setup or #benchmarks)
+      const allowedViews = new Set(['home', 'input', 'models', 'inference', 'visuals', 'metrics', 'export', 'benchmarks', 'local-setup']);
+      const hashView = window.location.hash.replace(/^#/, '').trim();
+      if (allowedViews.has(hashView)) {
+        navigateTo(hashView);
+      }
 
       if (liveModeBanner) {
         liveModeBanner.style.display = 'block';
@@ -825,10 +922,17 @@ document.addEventListener('DOMContentLoaded', () => {
           `;
         } else {
           liveModeBanner.innerHTML = `
-            <strong>Demonstration-Only Hosting Mode:</strong> Live PyTorch checkpoints are unavailable or disabled in this hosting tier.
-            All genuine precomputed <strong>Munich</strong> and <strong>Mumbai Dadar</strong> experimental results remain fully interactive in
-            <em>Visual Results</em>, <em>Evaluation Metrics</em>, and <em>Export</em>.
+            <strong>Public Demonstration Mode:</strong> Hosted live reconstruction is disabled on this public deployment tier.
+            Explore genuine precomputed <strong>Munich</strong> and <strong>Mumbai Dadar</strong> results in
+            <button type="button" class="inline-link-btn" id="btn-banner-benchmarks">Munich &amp; Mumbai</button>,
+            <button type="button" class="inline-link-btn" id="btn-banner-visuals">Visual Results</button>, and
+            <button type="button" class="inline-link-btn" id="btn-banner-metrics">Evaluation Metrics</button>,
+            or <button type="button" class="inline-link-btn" id="btn-banner-local">Run GeoClear Locally</button>.
           `;
+          document.getElementById('btn-banner-benchmarks')?.addEventListener('click', () => navigateTo('benchmarks'));
+          document.getElementById('btn-banner-visuals')?.addEventListener('click', () => navigateTo('visuals'));
+          document.getElementById('btn-banner-metrics')?.addEventListener('click', () => navigateTo('metrics'));
+          document.getElementById('btn-banner-local')?.addEventListener('click', () => navigateTo('local-setup'));
         }
       }
 

@@ -67,16 +67,20 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
           <span>Munich & Mumbai</span>
         </li>
+        <li class="nav-item" data-view="local-setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span>Run GeoClear Locally</span>
+        </li>
       </ul>
 
       <div class="sidebar-footer">
-        <div class="sidebar-models">Available Models</div>
+        <div class="sidebar-models">Integrated Models</div>
         <div>
           <span class="model-pill">ECRformer-Light</span>
           <span class="model-pill secondary">DSen2-CR</span>
         </div>
-        <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 8px;">
-          CPU Forward Execution | 15 Channels
+        <div id="sidebar-exec-mode" style="font-size: 0.72rem; color: var(--text-dim); margin-top: 8px;">
+          Public Demo Mode | 15 Channels
         </div>
       </div>
     </aside>
@@ -103,7 +107,7 @@
           </button>
           <button class="btn btn-primary btn-sm" id="btn-quick-reconstruct">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-            <span>Execute Cloud Removal</span>
+            <span id="btn-quick-reconstruct-label">Explore Precomputed Results</span>
           </button>
         </div>
       </header>
@@ -115,7 +119,28 @@
              SECTION 1: HOME / PROJECT OVERVIEW
              =================================================================== -->
         <section id="view-home" class="view-section active">
-          
+
+          <!-- Public Demonstration Instance Notice -->
+          <div class="public-demo-banner" id="public-demo-banner">
+            <div class="public-demo-pill">PUBLIC DEMONSTRATION INSTANCE</div>
+            <h2 class="public-demo-title">Welcome to GeoClear — Interactive Precomputed Research Demo</h2>
+            <p class="public-demo-text">
+              This public deployment showcases the GeoClear interface, genuine precomputed cloud-removal results
+              (<strong>Munich, Germany</strong> and <strong>Mumbai Dadar, India</strong>), side-by-side slider comparisons,
+              evaluation metrics, and 13-band spectral inspection tools.
+            </p>
+            <p class="public-demo-text" style="margin-bottom: 16px;">
+              <strong>Please note:</strong> Hosted live reconstruction is disabled on this public demonstration instance
+              (<code>GEOCLEAR_DEMO_ONLY=1</code>). To upload and process your own Sentinel-1 SAR &amp; Sentinel-2 optical imagery,
+              clone the source repository from GitHub and run GeoClear locally.
+            </p>
+            <div class="cta-row">
+              <button class="btn btn-primary" id="btn-cta-explore-demos">🌍 Explore Demonstrations</button>
+              <button class="btn btn-secondary" id="btn-cta-run-local">💻 Run GeoClear Locally</button>
+              <a class="btn btn-secondary" href="https://github.com/Shreyas-1002/GeoClear" target="_blank" rel="noopener noreferrer">📦 GitHub Repository</a>
+            </div>
+          </div>
+
           <div class="hero-card">
             <h1 class="hero-title">GeoClear: Multimodal Satellite Cloud Removal</h1>
             <p class="hero-description">
@@ -126,7 +151,7 @@
             <div class="hero-badges">
               <span class="tag-badge">🛰️ Sentinel-1 C-SAR (5.405 GHz)</span>
               <span class="tag-badge">🌈 Sentinel-2 MSI (13 Spectral Bands)</span>
-              <span class="tag-badge">⚡ Real CPU Inference</span>
+              <span class="tag-badge" id="hero-mode-badge">🧪 Precomputed Demo Showcase (Run Locally for Live CPU Inference)</span>
               <span class="tag-badge">📐 10m Pixel Resolution</span>
               <span class="tag-badge">🔬 Zero-Fabrication Metrics Policy</span>
             </div>
@@ -167,7 +192,7 @@
           <!-- Architecture & Models Summary -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Available Operational Models</div>
+              <div class="card-title">Integrated Model Architectures</div>
               <span class="status-badge"><span class="status-indicator ready"></span> 2 Verified Architectures</span>
             </div>
             
@@ -182,7 +207,7 @@
                   to prevent microwave speckle corruption while delineating crisp edge boundaries.
                 </p>
                 <div style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-dim);">
-                  Params: ~3.70M | Latency: ~3.9s CPU | Input: 15 Channels | ISPRS JPRS 2026
+                  Params: ~3.70M | Benchmark CPU Latency: ~3.9s | Input: 15 Channels | ISPRS JPRS 2026
                 </div>
               </div>
 
@@ -196,7 +221,7 @@
                   to native PyTorch with verified exact numerical parameter equivalence (MAE = 0.0).
                 </p>
                 <div style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-dim);">
-                  Params: ~18.87M | Latency: ~11.5s CPU | Input: 15 Channels | ISPRS JPRS 2020
+                  Params: ~18.87M | Benchmark CPU Latency: ~11.5s | Input: 15 Channels | ISPRS JPRS 2020
                 </div>
               </div>
             </div>
@@ -221,9 +246,11 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Satellite Data Ingestion</h2>
-                <div class="card-subtitle">Load co-registered Sentinel-1 SAR and Sentinel-2 optical imagery into server memory.</div>
+                <div class="card-subtitle">Explore precomputed benchmarks online, or load co-registered Sentinel-1 SAR and Sentinel-2 optical imagery when running GeoClear locally.</div>
               </div>
             </div>
+
+            <div id="ingest-demo-notice" class="disclaimer-box" style="display: none; margin-bottom: 18px;"></div>
 
             <!-- Ingestion Mode Tabs -->
             <div class="tab-nav">
@@ -395,12 +422,8 @@
 
             <!-- Live Compatibility Outcome -->
             <div id="compat-results-box" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
-              <div style="font-size: 0.85rem; color: var(--accent-emerald); font-weight: 600;">
-                ✅ 2 Operational Models Compatible with declared multimodal Sentinel-1 + Sentinel-2 inputs:
-              </div>
-              <div style="display: flex; gap: 10px; margin-top: 8px;">
-                <span class="tag-badge" style="color: #38bdf8;">ECRformer-Light: Input Compatible & Executable</span>
-                <span class="tag-badge" style="color: #a5b4fc;">DSen2-CR: Input Compatible & Executable</span>
+              <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+                Click <strong>Re-Evaluate Compatibility</strong> to verify sensor requirements and check server checkpoint availability.
               </div>
             </div>
 
@@ -417,8 +440,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Available Models</h2>
-                <div class="card-subtitle">Select an operational deep learning model to perform multimodal cloud removal.</div>
+                <h2 class="card-title">Integrated Models</h2>
+                <div class="card-subtitle">Compare integrated architectures or select a model when exploring demonstrations or running locally.</div>
               </div>
             </div>
 
@@ -426,7 +449,7 @@
               
               <!-- Model Card 1: ECRformer-Light -->
               <div class="model-card-item selected" data-model="ecrformer">
-                <span class="model-badge">Operational</span>
+                <span class="model-badge demo-badge" id="badge-model-ecrformer">Demo Showcase</span>
                 <div class="model-name">ECRformer-Light</div>
                 <div class="model-type">Vision Transformer with Cross-Covariance Attention</div>
                 <p class="model-desc">
@@ -444,7 +467,7 @@
 
               <!-- Model Card 2: DSen2-CR -->
               <div class="model-card-item" data-model="dsen2_cr">
-                <span class="model-badge">Operational</span>
+                <span class="model-badge demo-badge" id="badge-model-dsen2_cr">Demo Showcase</span>
                 <div class="model-name">DSen2-CR (CARL)</div>
                 <div class="model-type">Deep Residual Convolutional Network (16 Blocks)</div>
                 <p class="model-desc">
@@ -520,8 +543,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Execute Cloud Removal</h2>
-                <div class="card-subtitle">Run the forward pass on loaded satellite data on CPU.</div>
+                <h2 class="card-title" id="inference-section-title">Cloud Removal Execution</h2>
+                <div class="card-subtitle" id="inference-section-subtitle">Run a neural network forward pass locally when model checkpoints are present, or explore precomputed benchmarks online.</div>
               </div>
               <div style="font-size: 0.85rem; color: var(--text-dim);" id="inference-model-indicator">
                 Model: <strong>ECRformer-Light</strong>
@@ -529,10 +552,13 @@
             </div>
 
             <div id="live-mode-banner" class="info-box" style="margin-bottom: 18px; display: none;"></div>
-            <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 24px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px;">
               <button class="btn btn-primary btn-lg" id="btn-run-inference">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                <span>Execute Cloud Removal Forward Pass</span>
+                <span id="btn-run-inference-label">Execute Cloud Removal Forward Pass</span>
+              </button>
+              <button class="btn btn-secondary btn-lg" id="btn-inference-run-local" style="display: none;">
+                💻 Run GeoClear Locally
               </button>
               <div id="inference-spinner" style="display: none; align-items: center; gap: 10px; color: var(--accent-cyan); font-weight: 500;">
                 <div class="status-indicator running"></div>
@@ -826,8 +852,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Verified Historical Experimental Benchmarks</h2>
-                <div class="card-subtitle">End-to-end CPU inference results across geographically diverse satellite footprints.</div>
+                <h2 class="card-title">Precomputed Experimental Benchmarks</h2>
+                <div class="card-subtitle">Genuine offline CPU reconstruction results archived prior to public deployment across geographically diverse satellite footprints.</div>
               </div>
             </div>
 
@@ -957,6 +983,137 @@
               </table>
             </div>
 
+          </div>
+
+        </section>
+
+
+        <!-- ===================================================================
+             SECTION 9: RUN GEOCLEAR LOCALLY (INSTALLATION & TRANSPARENCY)
+             =================================================================== -->
+        <section id="view-local-setup" class="view-section">
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Run GeoClear Locally</h2>
+                <div class="card-subtitle">Clone the repository, install dependencies, configure model checkpoints, and run live CPU inference on your own Sentinel-1 &amp; Sentinel-2 patches.</div>
+              </div>
+              <a class="btn btn-primary btn-sm" href="https://github.com/Shreyas-1002/GeoClear" target="_blank" rel="noopener noreferrer">📦 Open GitHub Repository</a>
+            </div>
+
+            <div class="info-box" style="margin-top: 0;">
+              <strong>Why Run Locally?</strong> This public Render URL runs in <code>GEOCLEAR_DEMO_ONLY=1</code> mode on a constrained free tier, serving genuine precomputed Munich and Mumbai Dadar results. Live user-patch reconstruction requires local checkpoints and ~1–2.3 GB working RAM.
+            </div>
+
+            <div class="grid-2" style="margin-top: 18px;">
+              <!-- Step 1: Clone & Dependencies -->
+              <div class="card" style="margin-bottom: 0; background: rgba(15, 23, 42, 0.55);">
+                <div class="step-header">
+                  <span class="step-num">1</span>
+                  <h3 style="font-size: 1.08rem; color: var(--accent-cyan); margin: 0;">Clone Repository &amp; Install Dependencies</h3>
+                </div>
+                <pre class="code-block">git clone https://github.com/Shreyas-1002/GeoClear.git
+cd GeoClear
+python -m venv .venv
+# Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate
+pip install -r requirements-prod.txt</pre>
+                <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.5;">
+                  <strong>Important dependency note:</strong> Upstream <code>requirements.txt</code> covers the legacy Streamlit app (<code>streamlit run app.py</code>) and does <em>not</em> include FastAPI/Uvicorn. To run this web GUI locally via <code>server.py</code>, install from <code>requirements-prod.txt</code> (which includes CPU PyTorch, <code>fastapi</code>, <code>uvicorn[standard]</code>, <code>python-multipart</code>, <code>rasterio</code>, and <code>scikit-image</code>).
+                </p>
+              </div>
+
+              <!-- Step 2: Launch & Verify -->
+              <div class="card" style="margin-bottom: 0; background: rgba(15, 23, 42, 0.55);">
+                <div class="step-header">
+                  <span class="step-num">2</span>
+                  <h3 style="font-size: 1.08rem; color: #a5b4fc; margin: 0;">Launch Local Server &amp; Verify</h3>
+                </div>
+                <pre class="code-block"># Run automated verification tests:
+python -m unittest discover tests
+
+# Start the GeoClear web GUI (live CPU inference auto-enabled when checkpoints exist):
+python server.py
+# Or explicitly with Uvicorn:
+uvicorn server:app --host 127.0.0.1 --port 8000</pre>
+                <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.5;">
+                  Open <code>http://127.0.0.1:8000</code> in your browser. Live inference activates automatically once one or both model checkpoints are placed in their expected local paths and <code>GEOCLEAR_DEMO_ONLY</code> is unset or <code>0</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 & 4: Checkpoints & Data -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="step-header">
+                <span class="step-num">3</span>
+                <h3 style="font-size: 1.08rem; color: #fff; margin: 0;">Model Checkpoints &amp; Licensing Notes</h3>
+              </div>
+              <p style="color: var(--text-muted); font-size: 0.86rem; margin-bottom: 12px;">
+                Trained checkpoints (<code>.ckpt</code>, <code>.pth</code>, <code>.hdf5</code>) are excluded from GitHub (<code>.gitignore</code>); availability and usage remain subject to each upstream repository&rsquo;s own terms:
+              </p>
+              <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px;">
+                <div style="font-weight: 600; color: var(--accent-cyan); margin-bottom: 4px;">ECRformer-Light (<code>light.ckpt</code>)</div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                  Expected path: <code>models/ECRformer/checkpoints/light.ckpt</code><br>
+                  Attribution: Zhang et al. (<em>ISPRS JPRS</em> 2026, DOI <code>10.1016/j.isprsjprs.2026.04.009</code>, project page <code>zzaiyan.github.io</code>; <code>README.md</code> also cites <code>github.com/XavierJiezou/ECRformer</code>).<br>
+                  <strong>Availability &amp; license advisory:</strong> No explicit <code>LICENSE</code> file or public direct download URL for <code>light.ckpt</code> is provided in the bundled upstream repository; do not assume unrestricted download or redistribution without upstream permission.
+                </div>
+              </div>
+              <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 14px;">
+                <div style="font-weight: 600; color: #a5b4fc; margin-bottom: 4px;">DSen2-CR (<code>dsen2cr_carl.pth</code>) — GNU GPLv3</div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                  Expected path: <code>models/DSen2-CR/checkpoints/dsen2cr_carl.pth</code><br>
+                  Upstream Keras weights (<code>model_SARcarl.hdf5</code>) documented in <code>models/DSen2-CR/dsen2-cr-main/README.md</code> (Google Drive ID: <code>1L3YUVOnlg67H5VwlgYO9uC9iuNlq7VMg</code>). Convert and verify exact PyTorch parity locally:
+                </div>
+                <pre class="code-block" style="margin-bottom: 0;">python scripts/convert_dsen2cr_weights.py
+python scripts/verify_dsen2cr_equivalence.py</pre>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="step-header">
+                <span class="step-num">4</span>
+                <h3 style="font-size: 1.08rem; color: #fff; margin: 0;">Sentinel-1 &amp; Sentinel-2 Data Requirements</h3>
+              </div>
+              <ul style="color: var(--text-muted); font-size: 0.86rem; line-height: 1.6; padding-left: 18px; margin-bottom: 14px;">
+                <li><strong>Sentinel-2 Optical (13 Bands):</strong> Level-1C Top-of-Atmosphere (<code>COPERNICUS/S2_HARMONIZED</code>) containing all 13 bands (<code>B1..B8, B8A, B9..B12</code>). <em>Note: Sentinel-2 L2A (<code>S2_SR_HARMONIZED</code>) provides only 12 bands (missing B10) and is incompatible.</em></li>
+                <li><strong>Sentinel-1 SAR (2 Bands):</strong> Co-registered <code>COPERNICUS/S1_GRD</code> IW mode backscatter in decibels (dB), ordered <code>VV, VH</code>.</li>
+                <li><strong>Spatial Grid &amp; Dimensions:</strong> Matching CRS and co-registered 10 m grid (<code>GeoTIFF</code> or <code>.npz/.npy</code>). Both height and width must be <strong>divisible by 32</strong> (e.g., <code>128x128</code>, <code>256x256</code>, <code>512x512</code>).</li>
+                <li><strong>GEE Export Pipeline:</strong> Use <code>scripts/gee/export_patch.js</code> and <code>scripts/gee/README.md</code> in the repository to export aligned local patches into <code>data/real_patch/</code>.</li>
+              </ul>
+              <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 14px;">
+                <div style="font-weight: 600; color: #34d399; margin-bottom: 6px;">Measured CPU Memory &amp; Latency (AMD Ryzen 7 5825U)</div>
+                <div style="font-size: 0.81rem; font-family: var(--font-mono); color: var(--text-muted); line-height: 1.55;">
+                  &bull; ECRformer-Light (256&times;256): ~929 MB peak RSS | ~4.78 s<br>
+                  &bull; ECRformer-Light (512&times;512): ~2,237 MB peak RSS | ~17.20 s<br>
+                  &bull; DSen2-CR (256&times;256): ~635 MB peak RSS | ~11.30 s<br>
+                  &bull; DSen2-CR (512&times;512): ~1,438 MB peak RSS | ~41.35 s<br>
+                  <span style="font-family: var(--font-body); color: var(--text-dim);">Recommended: &ge; 4 GB free RAM for 512&times;512 patches on CPU.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concise Scientific & Technical Transparency -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Scientific &amp; Technical Transparency</h3>
+              <span class="tag-badge">Methodology &amp; Caveats</span>
+            </div>
+            <div class="disclaimer-box" style="margin-top: 0;">
+              <strong>Key Scientific Assumptions &amp; Limitations:</strong>
+              <ul style="padding-left: 18px; margin-top: 8px; line-height: 1.55;">
+                <li><strong>Supported Models &amp; Demo Scope:</strong> GeoClear evaluates <strong>ECRformer-Light</strong> (3.70M params) and <strong>DSen2-CR (CARL)</strong> (18.87M params). All outputs showcased on the hosted Render website are genuine precomputed outputs from archived Munich and Mumbai Dadar experiments.</li>
+                <li><strong>Estimated Reflectance:</strong> Reconstructed images are neural-network-generated optical estimates conditioned on cloudy Sentinel-2 optical and Sentinel-1 C-band SAR inputs; they must not be cited as direct optical observations.</li>
+                <li><strong>Physical Role of SAR:</strong> C-band radar backscatter provides structural, geometric, and moisture cues through cloud cover, but SAR does not directly measure optical surface colour or spectral reflectance.</li>
+                <li><strong>Metric Validity &amp; Temporal Offset:</strong> Quantitative metrics (MAE, RMSE, RGB PSNR, RGB SSIM) are computed only when a spatially aligned clear reference raster is supplied. Nearby-date clear references (<code>-10 days</code> in Mumbai Dadar; <code>-17 days</code> in Munich) are temporal evaluation proxies, not simultaneous ground truth.</li>
+              </ul>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">
+              Full technical documentation is available in the repository under <code>README.md</code>, <code>docs/GEOCLEAR_TECHNICAL_REFERENCE.md</code>, <code>docs/ecrformer_adapter_guide.md</code>, and <code>scripts/gee/README.md</code>.
+            </p>
           </div>
 
         </section>
